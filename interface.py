@@ -16,26 +16,28 @@ class CalculatorUI:
         self.window.configure(bg="#0B132B")
         self.window.minsize(400, 550)
 
-        self.create_interface()
 
         self.parser = CalculatorParser()
         self.angle_mode = "DEG"
+        self.create_interface()
+
 
     def create_button(self, text):
 
+        button_colors = {
+            "#3C3D37": ["C", "DEL", "(", ")", "^", "x²", "x³", "1/x",
+                        "+", "-", "*", "/", "="],
+
+            "#697565": ["sqrt", "sin", "cos", "tan", "log", "ln",
+                        "pi", "e", "!", "%", "DEG", "RAD"]
+        }
+
         bg_color = "#1E201E"
 
-        if text in ["C", "DEL","(",")"]:
-            bg_color = "#3C3D37"
-
-        elif text in [ "^", "x²", "x³", "1/x"]:
-            bg_color = "#3C3D37"
-
-        elif text in ["+", "-", "*", "/","="]:
-            bg_color = "#3C3D37"
-
-        elif text in ["sqrt", "sin", "cos", "tan", "log", "ln", "pi", "e","!", "%", "DEG", "RAD"]:
-            bg_color = "#697565"
+        for color, buttons in button_colors.items():
+            if text in buttons:
+                bg_color = color
+                break
 
         return tk.Button(
             self.window,
@@ -51,62 +53,113 @@ class CalculatorUI:
         if len(value) > 200:
             return False
 
-        allowed_characters = (
-                string.digits
-                + string.ascii_letters
-                + + "+-*/%.()! "
-        )
+        allowed = string.digits + string.ascii_letters + "+-*/%.()! ^²³"
 
-        for char in value:
-            if char not in allowed_characters:
-                return False
-
-        if "***" in value:
+        if any(char not in allowed for char in value):
             return False
 
-        number_part = ""
+        if value.startswith(("!", "%")):
+            return False
+
+        if not self.valid_functions(value):
+            return False
+
+        if not self.valid_decimals(value):
+            return False
+
+        if not self.valid_operators(value):
+            return False
+
+        if not self.valid_brackets(value):
+            return False
+
+        return True
+
+    def valid_functions(self, value):
+
+        for function in ["sin", "cos", "tan", "sqrt", "log", "ln"]:
+
+            start = 0
+
+            while True:
+                index = value.find(function, start)
+
+                if index == -1:
+                    break
+
+                if index > 0 and value[index - 1].isdigit():
+                    return False
+
+                start = index + len(function)
+
+        return True
+
+
+    def valid_decimals(self, value):
+
+        number = ""
 
         for char in value:
 
             if char.isdigit() or char == ".":
-                number_part += char
+                number += char
 
             else:
-                if number_part.count(".") > 1:
+                if number.count(".") > 1:
                     return False
 
-                number_part = ""
+                number = ""
 
-        if number_part.count(".") > 1:
-            return False
+        return number.count(".") <= 1
+
+    def valid_operators(self, value):
+
+        operators = "+-*/%"
+
         for i in range(len(value) - 1):
 
             current = value[i]
             next_char = value[i + 1]
 
-            if current in "+-*/%" and next_char in "+-*/%":
+            if current not in operators or next_char not in operators:
+                continue
 
-                if current == "*" and next_char == "*":
-                    continue
+            if current == "*" and next_char == "*":
+                if  value[i + 2] == "*":
+                    return False
+                continue
 
-                if next_char == "-" and (
-                        i == 0 or value[i - 1] == "("
-                ):
-                    continue
+            if current == "-" and next_char == "-":
+                if  value[i + 2] == "-":
+                    return False
+                continue
 
-                return False
+            if next_char == "-":
+                continue
 
-        open_brackets = 0
+            return False
 
-        for char in value:
+        return True
+
+    def valid_brackets(self, value):
+
+        count = 0
+
+        for i, char in enumerate(value):
 
             if char == "(":
-                open_brackets += 1
+                count += 1
+
+                if i > 0 and value[i - 1].isdigit():
+                    return False
 
             elif char == ")":
-                open_brackets -= 1
+                count -= 1
 
-                if open_brackets < 0:
+                if count < 0:
+                    return False
+
+                if i < len(value) - 1 and value[i + 1].isdigit():
                     return False
 
         return True
@@ -120,7 +173,7 @@ class CalculatorUI:
             self.entry.insert(tk.END, "**")
 
         elif value == "x²":
-            self.entry.insert(tk.END, "**2")
+            self.entry.insert(tk.END, "²")
 
         elif value == "1/x":
             self.entry.insert(tk.END, "reciprocal(")
@@ -134,6 +187,7 @@ class CalculatorUI:
     def calculate_result(self):
 
         expression = self.entry.get()
+        expression = expression.replace("²", "**2")
 
         if expression == "":
             return
@@ -179,12 +233,10 @@ class CalculatorUI:
 
     def create_interface(self):
 
-        # Configure validation
         vcmd = (
             self.window.register(self.validate_number),
             "%P"
         )
-
         self.entry = tk.Entry(
             self.window,
             font=("Arial", 22, "bold"),
@@ -206,7 +258,6 @@ class CalculatorUI:
              ipady=20
 )
 
-        # Buttons layout
         buttons = [
             ["C", "DEL", "(", ")"],
             ["!", "%", "DEG", "RAD"],
@@ -219,7 +270,7 @@ class CalculatorUI:
             ["0", ".", "/", "="]
         ]
 
-        # Configure columns
+
         for col in range(4):
             self.window.grid_columnconfigure(
                 col,
@@ -227,7 +278,7 @@ class CalculatorUI:
                 uniform="buttons"
             )
 
-        # Configure rows
+
         for row in range(9):
             self.window.grid_rowconfigure(
                 row,
@@ -248,9 +299,6 @@ class CalculatorUI:
 
                 elif text == "DEL":
                     button.config(command=self.delete)
-
-                elif text == "+/-":
-                    button.config(command=self.change_sign)
 
                 elif text in ["DEG", "RAD"]:
                     button.config(command=self.toggle_angle_mode)
