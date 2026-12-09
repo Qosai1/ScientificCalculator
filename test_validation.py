@@ -8,7 +8,6 @@ class TestCalculatorValidation(unittest.TestCase):
     def setUp(self):
         self.calculator = CalculatorUI.__new__(CalculatorUI)
 
-
     def test_valid_functions(self):
 
         valid_cases = [
@@ -78,7 +77,6 @@ class TestCalculatorValidation(unittest.TestCase):
                     self.calculator.valid_decimals(expression)
                 )
 
-
     def test_valid_operators(self):
 
         valid_cases = [
@@ -126,7 +124,6 @@ class TestCalculatorValidation(unittest.TestCase):
             "sqrt(25)",
             "((5+3)*2)",
             "sin((30+60))",
-
             "(",
             "(5+3",
             "((5+3)",
@@ -156,29 +153,29 @@ class TestCalculatorValidation(unittest.TestCase):
                     self.calculator.valid_brackets(expression)
                 )
 
-
     def test_validate_number(self):
 
+        # Valid keyboard inputs (digits and symbols only)
         valid_cases = [
             "",
             "5",
             "123",
             "5+3",
             "10/2",
+            "(5+3)*2",
+            "2**3",
+            "(5+3"
+        ]
+
+        # Invalid keyboard inputs (letters are not allowed)
+        invalid_cases = [
             "sin(90)",
             "sqrt(25)",
             "5+sin(90)",
             "5*sin(90)",
-            "(5+3)*2",
             "pi*2",
-            "2**3",
-
             "sin(",
             "5+sin(",
-            "(5+3"
-        ]
-
-        invalid_cases = [
             "5sin(90)",
             "2cos(60)",
             "3sqrt(25)",
@@ -205,7 +202,6 @@ class TestCalculatorValidation(unittest.TestCase):
                 self.assertFalse(
                     self.calculator.validate_number(expression)
                 )
-
 
     def test_input_length(self):
 

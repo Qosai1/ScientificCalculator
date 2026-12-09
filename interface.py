@@ -4,7 +4,6 @@ from tkinter import messagebox
 from parser import CalculatorParser
 import string
 
-
 class CalculatorUI:
 
     def __init__(self, window):
@@ -53,7 +52,7 @@ class CalculatorUI:
         if len(value) > 200:
             return False
 
-        allowed = string.digits + string.ascii_letters + "+-*/%.()! ^²³"
+        allowed = string.digits + "+-*/%.()! ^²³"
 
         if any(char not in allowed for char in value):
             return False
@@ -166,6 +165,8 @@ class CalculatorUI:
 
     def add_to_entry(self, value):
 
+        self.entry.configure(validate="none")
+
         if value in ["sqrt", "sin", "cos", "tan", "log", "ln"]:
             self.entry.insert(tk.END, value + "(")
 
@@ -183,6 +184,8 @@ class CalculatorUI:
 
         else:
             self.entry.insert(tk.END, value)
+
+        self.entry.configure(validate="key")
 
     def calculate_result(self):
 
