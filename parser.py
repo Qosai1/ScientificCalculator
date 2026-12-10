@@ -43,7 +43,7 @@ class CalculatorParser:
 
         return function(value)
 
-    def evaluate(self, node):
+    def evaluate(self, node, x=None):
 
         if isinstance(node, ast.Constant):
 
@@ -54,6 +54,11 @@ class CalculatorParser:
 
         elif isinstance(node, ast.Name):
 
+            if node.id =="x":
+                if x is None:
+                    raise ValueError("x is required")
+                return x
+
             constant = self.CONSTANTS.get(node.id)
 
             if constant is None:
@@ -63,8 +68,8 @@ class CalculatorParser:
 
         elif isinstance(node, ast.BinOp):
 
-            left = self.evaluate(node.left)
-            right = self.evaluate(node.right)
+            left = self.evaluate(node.left,x)
+            right = self.evaluate(node.right,x)
 
             operation = self.OPERATORS.get(type(node.op))
 
@@ -78,7 +83,7 @@ class CalculatorParser:
 
         elif isinstance(node, ast.UnaryOp):
 
-            operand = self.evaluate(node.operand)
+            operand = self.evaluate(node.operand,x)
 
             if isinstance(node.op, ast.USub):
                 return -operand
@@ -101,13 +106,13 @@ class CalculatorParser:
             if function is None:
                 raise ValueError("Unsupported function")
 
-            argument = self.evaluate(node.args[0])
+            argument = self.evaluate(node.args[0],x)
 
             return function(argument)
 
         raise ValueError("Invalid expression")
 
-    def parse(self, expression):
+    def parse(self, expression,x=None):
 
         try:
 
@@ -122,7 +127,7 @@ class CalculatorParser:
 
             tree = ast.parse(expression, mode="eval")
 
-            return self.evaluate(tree.body)
+            return self.evaluate(tree.body,x)
 
         except (SyntaxError, TypeError, ZeroDivisionError,
                 ValueError, OverflowError) as error:

@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from parser import CalculatorParser
 import string
+from plotter import FunctionPlotter
 
 class CalculatorUI:
 
@@ -17,6 +18,7 @@ class CalculatorUI:
 
 
         self.parser = CalculatorParser()
+        self.plotter = FunctionPlotter(self.parser)
         self.angle_mode = "DEG"
         self.create_interface()
 
@@ -233,13 +235,13 @@ class CalculatorUI:
 
         print("Angle Mode:", self.angle_mode)
 
-
     def create_interface(self):
 
         vcmd = (
             self.window.register(self.validate_number),
             "%P"
         )
+
         self.entry = tk.Entry(
             self.window,
             font=("Arial", 22, "bold"),
@@ -252,14 +254,14 @@ class CalculatorUI:
         )
 
         self.entry.grid(
-             row=0,
-             column=0,
-             columnspan=4,
-             sticky="nsew",
-             padx=10,
-             pady=10,
-             ipady=20
-)
+            row=0,
+            column=0,
+            columnspan=4,
+            sticky="nsew",
+            padx=10,
+            pady=10,
+            ipady=20
+        )
 
         buttons = [
             ["C", "DEL", "(", ")"],
@@ -273,7 +275,6 @@ class CalculatorUI:
             ["0", ".", "/", "="]
         ]
 
-
         for col in range(4):
             self.window.grid_columnconfigure(
                 col,
@@ -281,8 +282,7 @@ class CalculatorUI:
                 uniform="buttons"
             )
 
-
-        for row in range(9):
+        for row in range(11):
             self.window.grid_rowconfigure(
                 row,
                 weight=1
@@ -318,3 +318,19 @@ class CalculatorUI:
                     padx=4,
                     pady=4
                 )
+
+        # Plot Button
+        plot_button = self.create_button("Plot")
+        plot_button.config(command=self.open_plotter)
+
+        plot_button.grid(
+            row=10,
+            column=0,
+            columnspan=4,
+            sticky="nsew",
+            padx=4,
+            pady=4
+        )
+
+    def open_plotter(self):
+        self.plotter.open_window()
