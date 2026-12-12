@@ -319,7 +319,6 @@ class CalculatorUI:
                     pady=4
                 )
 
-        # Plot Button
         plot_button = self.create_button("Plot")
         plot_button.config(command=self.open_plotter)
 

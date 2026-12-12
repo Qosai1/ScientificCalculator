@@ -47,7 +47,7 @@ class CalculatorParser:
 
         if isinstance(node, ast.Constant):
 
-            if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+            if  not isinstance(node.value, (int, float)):
                 raise ValueError("Only numbers are allowed")
 
             return node.value
@@ -60,9 +60,6 @@ class CalculatorParser:
                 return x
 
             constant = self.CONSTANTS.get(node.id)
-
-            if constant is None:
-                raise ValueError("Unknown constant")
 
             return constant
 
